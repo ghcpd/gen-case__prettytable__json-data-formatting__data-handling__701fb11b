@@ -2691,7 +2691,7 @@ class PrettyTable:
                 objects.append([f for f in self._field_names if f in options["fields"]])
             else:
                 objects.append(self.field_names)
-        rows = self._format_rows(self._get_rows(options))
+        rows = self._get_rows(options)
         if options["fields"]:
             objects.extend(
                 {f: d for f, d in zip(self._field_names, row) if f in options["fields"]}
@@ -2985,7 +2985,7 @@ class PrettyTable:
 
         lines.append(r"\end{tabular}")
 
-        return "\n".join(lines)
+        return "\r\n".join(lines)
 
     def _get_formatted_latex_string(self, options: OptionsType) -> str:
         lines: list[str] = []
@@ -3043,7 +3043,7 @@ class PrettyTable:
 
         lines.append(r"\end{tabular}")
 
-        return "\n".join(lines)
+        return "\r\n".join(lines)
 
     ##############################
     # MEDIAWIKI STRING METHODS   #

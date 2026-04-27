@@ -1,0 +1,56 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: jazzband/prettytable
+- Local repo: /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_claude-opus-4.6_g900kdul/repo  (read & edit files here)
+- Docker container: bugbash-e64ccc5a  (test here, repo mounted at /repo)
+
+## Problem Statement
+## JSON output changed after upgrading — all values are now strings instead of proper types
+
+Hi, I just upgraded prettytable in our project and noticed something weird going on with the JSON export.
+
+We have a reporting pipeline that generates tables with numeric data (prices, quantities, etc.) and then exports them to JSON for downstream services to consume. After the upgrade, everything that used to be a number in the JSON is now a string. So instead of getting something like `{"quantity": 42, "price": 1.99}` we're now getting `{"quantity": "42", "price": "1.99"}`. Our downstream API that reads the JSON is now choking because it expects numeric types.
+
+At first I thought maybe something changed in our Python version or the json module itself — we recently updated a few things in our environment — but I've narrowed it down to the prettytable upgrade. Rolling back to the previous version fixes the issue.
+
+The weird thing is the table prints fine in the terminal, and the CSV export has always been strings (which makes sense, it's CSV). But the JSON output used to preserve the original data types and now it doesn't. I'm wondering if maybe there was some encoding or serialization change that accidentally started converting everything to text before dumping to JSON?
+
+This is kind of a big deal for us because we have a bunch of automated reports that feed into dashboards, and they all broke at once. The dashboards are showing errors because they try to do math on the values and can't parse the strings. Even boolean fields are coming through as `"True"` and `"False"` strings instead of proper `true`/`false` in JSON.
+
+Environment:
+- Python 3.11.4
+- prettytable latest from pip
+- Ubuntu 22.04
+- We're also using pandas and requests in the same project, not sure if that matters
+
+Is this a known issue? Was this change intentional? Would appreciate any guidance — I've had to pin the old version for now to keep things running.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e64ccc5a bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_claude-opus-4.6_g900kdul/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e64ccc5a bash -c "cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_claude-opus-4.6_g900kdul/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_claude-opus-4.6_g900kdul/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e64ccc5a bash -c "cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_claude-opus-4.6_g900kdul/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
