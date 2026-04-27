@@ -1,0 +1,2899 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `407b8336-1300-4c7c-b46b-405b02196879`  
+> - **Started:** 4/27/2026, 2:35:38 PM  
+> - **Duration:** 5m 39s  
+> - **Exported:** 4/27/2026, 2:41:17 PM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_cfe91bb5.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief first, then I’ll make the required change end-to-end in the repo.
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_cfe91bb5.txt.**
+
+/tmp/prompt_cfe91bb5.txt
+
+<details>
+<summary>57 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: jazzband/prettytable
+7. - Local repo: /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo  (read & edit files here)
+8. - Docker container: bugbash-36d734ba  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## JSON output changed after upgrading — all values are now strings instead of proper types
+12. 
+13. Hi, I just upgraded prettytable in our project and noticed something weird going on with the JSON export.
+14. 
+15. We have a reporting pipeline that generates tables with numeric data (prices, quantities, etc.) and then exports them to JSON for downstream services to consume. After the upgrade, everything that used to be a number in the JSON is now a string. So instead of getting something like `{"quantity": 42, "price": 1.99}` we're now getting `{"quantity": "42", "price": "1.99"}`. Our downstream API that reads the JSON is now choking because it expects numeric types.
+16. 
+17. At first I thought maybe something changed in our Python version or the json module itself — we recently updated a few things in our environment — but I've narrowed it down to the prettytable upgrade. Rolling back to the previous version fixes the issue.
+18. 
+19. The weird thing is the table prints fine in the terminal, and the CSV export has always been strings (which makes sense, it's CSV). But the JSON output used to preserve the original data types and now it doesn't. I'm wondering if maybe there was some encoding or serialization change that accidentally started converting everything to text before dumping to JSON?
+20. 
+21. This is kind of a big deal for us because we have a bunch of automated reports that feed into dashboards, and they all broke at once. The dashboards are showing errors because they try to do math on the values and can't parse the strings. Even boolean fields are coming through as `"True"` and `"False"` strings instead of proper `true`/`false` in JSON.
+22. 
+23. Environment:
+24. - Python 3.11.4
+25. - prettytable latest from pip
+26. - Ubuntu 22.04
+27. - We're also using pandas and requests in the same project, not sure if that matters
+28. 
+29. Is this a known issue? Was this change intentional? Would appreciate any guidance — I've had to pin the old version for now to keep things running.
+30. 
+31. ## Setup (if needed)
+32. ```bash
+33. docker exec bugbash-36d734ba bash -c "cd /repo && pip install -e ."
+34. ```
+35. 
+36. ## Testing
+37. Files are bind-mounted — edits in /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo are immediately visible
+38. in the container. No sync step is needed.
+39. ```bash
+40. docker exec bugbash-36d734ba bash -c "cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs"
+41. ```
+42. 
+43. ## Workflow
+44. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo.
+45.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+46. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+47. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo.
+48. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+49.    docker exec bugbash-36d734ba bash -c "cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs"
+50. 5. **Iterate** until all tests pass.
+51. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo && git diff` to output the final patch.
+52. 
+53. IMPORTANT:
+54. - Only modify files necessary to fix the bug.
+55. - Do NOT refactor or change unrelated code.
+56. - Ensure ALL existing tests still pass.
+57.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### 💬 Copilot
+
+I found the bug report: JSON export is serializing everything as text. I’m tracing the JSON path in the library now and will patch only the code responsible for that conversion.
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `rg`
+
+**json|JSON|csv|CSV**
+
+"json|JSON|csv|CSV" in *.py (src)
+
+<details>
+<summary>41 matches</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/__init__.py:26:    from_csv,
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/__init__.py:30:    from_json,
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/__init__.py:54:    "from_csv",
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/__init__.py:58:    "from_json",
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2040:        if out_format == "json":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2041:            return self.get_json_string(**kwargs)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2042:        if out_format == "csv":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2043:            return self.get_csv_string(**kwargs)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2051:            "Must be one of: text, html, json, csv, latex or mediawiki"
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2625:    # CSV STRING METHODS         #
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2627:    def get_csv_string(self, **kwargs) -> str:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2628:        """Return string representation of CSV formatted table in the current state
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2631:        then any unused keyword arguments are passed to csv.writer(). For
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2632:        example, get_csv_string(header=False, delimiter='\t') would use
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2634:        delimiter as a csv.writer keyword argument.
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2636:        import csv
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2639:        csv_options = {
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2642:        csv_buffer = io.StringIO()
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2643:        csv_writer = csv.writer(csv_buffer, **csv_options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2647:                csv_writer.writerow(
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2651:                csv_writer.writerow(self._field_names)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2660:            csv_writer.writerow(row)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2662:        return csv_buffer.getvalue()
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2665:    # JSON STRING METHODS        #
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2667:    def get_json_string(self, **kwargs) -> str:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2668:        """Return string representation of JSON formatted table in the current state
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2671:        then any unused keyword arguments are passed to json.dumps(). For
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2672:        example, get_json_string(header=False, indent=2) would use header as
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2674:        json.dumps keyword argument.
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2676:        import json
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2679:        json_options: dict[str, Any] = {
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2684:        json_options.update(
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2703:        return json.dumps(objects, **json_options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3138:def from_csv(fp, field_names: Sequence[str] | None = None, **kwargs) -> PrettyTable:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3139:    import csv
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3155:        reader = csv.reader(fp, **fmtparams)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3157:        dialect = csv.Sniffer().sniff(fp.read(1024))
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3159:        reader = csv.reader(fp, dialect)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3183:def from_json(json_string: str | bytes, **kwargs) -> PrettyTable:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3184:    import json
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3187:    objects = json.loads(json_string)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/__init__.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/__init__.py
+
+<details>
+<summary>65 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. from typing import Any
+4. 
+5. from ._version import __version__
+6. from .prettytable import (  # noqa: F401
+7.     _DEPRECATED_ALL,
+8.     _DEPRECATED_DEFAULT,
+9.     _DEPRECATED_DOUBLE_BORDER,
+10.     _DEPRECATED_FRAME,
+11.     _DEPRECATED_HEADER,
+12.     _DEPRECATED_MARKDOWN,
+13.     _DEPRECATED_MSWORD_FRIENDLY,
+14.     _DEPRECATED_NONE,
+15.     _DEPRECATED_ORGMODE,
+16.     _DEPRECATED_PLAIN_COLUMNS,
+17.     _DEPRECATED_RANDOM,
+18.     _DEPRECATED_SINGLE_BORDER,
+19.     HRuleStyle,
+20.     PrettyTable,
+21.     RowType,
+22.     TableHandler,
+23.     TableStyle,
+24.     VRuleStyle,
+25.     _warn_deprecation,
+26.     from_csv,
+27.     from_db_cursor,
+28.     from_html,
+29.     from_html_one,
+30.     from_json,
+31.     from_mediawiki,
+32. )
+33. 
+34. __all__ = [
+35.     "ALL",
+36.     "DEFAULT",
+37.     "DOUBLE_BORDER",
+38.     "FRAME",
+39.     "HEADER",
+40.     "MARKDOWN",
+41.     "MSWORD_FRIENDLY",
+42.     "NONE",
+43.     "ORGMODE",
+44.     "PLAIN_COLUMNS",
+45.     "RANDOM",
+46.     "SINGLE_BORDER",
+47.     "HRuleStyle",
+48.     "PrettyTable",
+49.     "RowType",
+50.     "TableHandler",
+51.     "TableStyle",
+52.     "VRuleStyle",
+53.     "__version__",
+54.     "from_csv",
+55.     "from_db_cursor",
+56.     "from_html",
+57.     "from_html_one",
+58.     "from_json",
+59.     "from_mediawiki",
+60. ]
+61. 
+62. 
+63. def __getattr__(name: str) -> Any:
+64.     return _warn_deprecation(name, module_globals=globals())
+65.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. # Copyright (c) 2009-2014, Luke Maurits <luke@maurits.id.au>
+2. # All rights reserved.
+3. # With contributions from:
+4. #  * Chris Clark
+5. #  * Klein Stephane
+6. #  * John Filleau
+7. #  * Vladimir Vrzić
+8. #
+9. # Redistribution and use in source and binary forms, with or without
+10. # modification, are permitted provided that the following conditions are met:
+11. #
+12. # * Redistributions of source code must retain the above copyright notice,
+13. #   this list of conditions and the following disclaimer.
+14. # * Redistributions in binary form must reproduce the above copyright notice,
+15. #   this list of conditions and the following disclaimer in the documentation
+16. #   and/or other materials provided with the distribution.
+17. # * The name of the author may not be used to endorse or promote products
+18. #   derived from this software without specific prior written permission.
+19. #
+20. # THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+21. # AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+22. # IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+23. # ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+24. # LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+25. # CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+26. # SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+27. # INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+28. # CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+29. # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+30. # POSSIBILITY OF SUCH DAMAGE.
+31. 
+32. from __future__ import annotations
+33. 
+34. import io
+35. from enum import IntEnum
+36. from functools import lru_cache
+37. from typing import Any, Literal, TypedDict, cast
+38. 
+39. TYPE_CHECKING = False
+40. if TYPE_CHECKING:
+41.     from collections.abc import Callable, Mapping, Sequence
+42.     from typing import Final, TypeAlias
+43. 
+44.     from _typeshed import SupportsRichComparison
+45.     from typing_extensions import Self
+46. 
+47. 
+48. class HRuleStyle(IntEnum):
+49.     FRAME = 0
+50.     ALL = 1
+51.     NONE = 2
+52.     HEADER = 3
+53. 
+54. 
+55. class VRuleStyle(IntEnum):
+56.     FRAME = 0
+57.     ALL = 1
+58.     NONE = 2
+59. 
+60. 
+61. class TableStyle(IntEnum):
+62.     DEFAULT = 10
+63.     MSWORD_FRIENDLY = 11
+64.     PLAIN_COLUMNS = 12
+65.     MARKDOWN = 13
+66.     ORGMODE = 14
+67.     DOUBLE_BORDER = 15
+68.     SINGLE_BORDER = 16
+69.     RST = 17
+70.     RANDOM = 20
+71. 
+72. 
+73. # keep for backwards compatibility
+74. _DEPRECATED_FRAME: Final = 0
+75. _DEPRECATED_ALL: Final = 1
+76. _DEPRECATED_NONE: Final = 2
+77. _DEPRECATED_HEADER: Final = 3
+78. _DEPRECATED_DEFAULT: Final = TableStyle.DEFAULT
+79. _DEPRECATED_MSWORD_FRIENDLY: Final = TableStyle.MSWORD_FRIENDLY
+80. _DEPRECATED_PLAIN_COLUMNS: Final = TableStyle.PLAIN_COLUMNS
+81. _DEPRECATED_MARKDOWN: Final = TableStyle.MARKDOWN
+82. _DEPRECATED_ORGMODE: Final = TableStyle.ORGMODE
+83. _DEPRECATED_DOUBLE_BORDER: Final = TableStyle.DOUBLE_BORDER
+84. _DEPRECATED_SINGLE_BORDER: Final = TableStyle.SINGLE_BORDER
+85. _DEPRECATED_RANDOM: Final = TableStyle.RANDOM
+86. # --------------------------------
+87. 
+88. BASE_ALIGN_VALUE: Final = "base_align_value"
+89. 
+90. RowType: TypeAlias = list[Any]
+91. AlignType: TypeAlias = Literal["l", "c", "r"]
+92. VAlignType: TypeAlias = Literal["t", "m", "b"]
+93. HeaderStyleType: TypeAlias = Literal["cap", "title", "upper", "lower"] | None
+94. 
+95. 
+96. class ObservableDict(dict[str, Any]):
+97.     """A dictionary that notifies a callback when items are set or changed.
+98. 
+99.     This dictionary subclass allows setting a callback function that will be
+100.     invoked whenever an item is set or its value changes. This is used to
+101.     maintain consistency between related format dictionaries.
+102.     """
+103. 
+104.     def __init__(self, *args, **kwargs):
+105.         """Initialize the observable dictionary.
+106. 
+107.         Arguments:
+108.             *args: Positional arguments passed to dict.__init__
+109.             **kwargs: Keyword arguments passed to dict.__init__
+110.         """
+111.         super().__init__(*args, **kwargs)
+112.         self.callback = None
+113. 
+114.     def __setitem__(self, key: str, value: Any):
+115.         """Set an item and trigger callback if value changed.
+116. 
+117.         Sets the item in the dictionary and calls the callback function
+118.         (if set) with the key, old value, and new value when the value
+119.         actually changes.
+120. 
+121.         Arguments:
+122.             key: The dictionary key
+123.             value: The new value to set
+124.         """
+125.         old_value = self.get(key)
+126.         if self.callback is not None and old_value != value:
+127.             self.callback(key, old_value, value)
+128.         super().__setitem__(key, value)
+129. 
+130. 
+131. class OptionsType(TypedDict):
+132.     title: str | None
+133.     start: int
+134.     end: int | None
+135.     fields: Sequence[str | None] | None
+136.     header: bool
+137.     use_header_width: bool
+138.     border: bool
+139.     preserve_internal_border: bool
+140.     sortby: str | None
+141.     reversesort: bool
+142.     sort_key: Callable[[RowType], SupportsRichComparison]
+143.     row_filter: Callable[[RowType], bool]
+144.     attributes: dict[str, str]
+145.     format: bool
+146.     hrules: HRuleStyle
+147.     vrules: VRuleStyle
+148.     int_format: str | dict[str, str] | None
+149.     float_format: str | dict[str, str] | None
+150.     custom_format: (
+151.         Callable[[str, Any], str] | dict[str, Callable[[str, Any], str]] | None
+152.     )
+153.     min_table_width: int | None
+154.     max_table_width: int | None
+155.     padding_width: int
+156.     left_padding_width: int | None
+157.     right_padding_width: int | None
+158.     vertical_char: str
+159.     horizontal_char: str
+160.     horizontal_align_char: str
+161.     header_horizontal_char: str | None
+162.     junction_char: str
+163.     header_style: HeaderStyleType
+164.     xhtml: bool
+165.     print_empty: bool
+166.     oldsortslice: bool
+167.     top_junction_char: str
+168.     bottom_junction_char: str
+169.     right_junction_char: str
+170.     left_junction_char: str
+171.     top_right_junction_char: str
+172.     top_left_junction_char: str
+173.     bottom_right_junction_char: str
+174.     bottom_left_junction_char: str
+175.     align: dict[str, AlignType]
+176.     valign: dict[str, VAlignType]
+177.     min_width: int | dict[str, int] | None
+178.     max_width: int | dict[str, int] | None
+179.     none_format: str | dict[str, str | None] | None
+180.     escape_header: bool
+181.     escape_data: bool
+182.     break_on_hyphens: bool
+183. 
+184. 
+185. @lru_cache
+186. def _get_size(text: str) -> tuple[int, int]:
+187.     lines = text.split("\n")
+188.     height = len(lines)
+189.     width = max(_str_block_width(line) for line in lines)
+190.     return width, height
+191. 
+192. 
+193. class PrettyTable:
+194.     _xhtml: bool
+195.     _align: dict[str, AlignType]
+196.     _valign: dict[str, VAlignType]
+197.     _min_width: dict[str, int]
+198.     _max_width: dict[str, int]
+199.     _min_table_width: int | None
+200.     _max_table_width: int | None
+201.     _fields: Sequence[str | None] | None
+202.     _title: str | None
+203.     _start: int
+204.     _end: int | None
+205.     _sortby: str | None
+206.     _reversesort: bool
+207.     _sort_key: Callable[[RowType], SupportsRichComparison]
+208.     _row_filter: Callable[[RowType], bool]
+209.     _header: bool
+210.     _use_header_width: bool
+211.     _header_style: HeaderStyleType
+212.     _border: bool
+213.     _preserve_internal_border: bool
+214.     _hrules: HRuleStyle
+215.     _vrules: VRuleStyle
+216.     _int_format: dict[str, str]
+217.     _float_format: dict[str, str]
+218.     _custom_format: dict[str, Callable[[str, Any], str]]
+219.     _padding_width: int
+220.     _left_padding_width: int | None
+221.     _right_padding_width: int | None
+222.     _vertical_char: str
+223.     _horizontal_char: str
+224.     _horizontal_align_char: str | None
+225.     _header_horizontal_char: str | None
+226.     _junction_char: str
+227.     _top_junction_char: str | None
+228.     _bottom_junction_char: str | None
+229.     _right_junction_char: str | None
+230.     _left_junction_char: str | None
+231.     _top_right_junction_char: str | None
+232.     _top_left_junction_char: str | None
+233.     _bottom_right_junction_char: str | None
+234.     _bottom_left_junction_char: str | None
+235.     _format: bool
+236.     _print_empty: bool
+237.     _oldsortslice: bool
+238.     _attributes: dict[str, str]
+239.     _escape_header: bool
+240.     _escape_data: bool
+241.     _style: TableStyle | None
+242.     orgmode: bool
+243.     _widths: list[int]
+244.     _hrule: str
+245.     _break_on_hyphens: bool
+246. 
+247.     def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
+248.         """Return a new PrettyTable instance
+249. 
+250.         Arguments:
+251. 
+252.         encoding - Unicode encoding scheme used to decode any encoded input
+253.         title - optional table title
+254.         field_names - list or tuple of field names
+255.         fields - list or tuple of field names to include in displays
+256.         start - index of first data row to include in output
+257.         end - index of last data row to include in output PLUS ONE (list slice style)
+258.         header - print a header showing field names (True or False)
+259.         use_header_width - reflect width of header (True or False)
+260.         header_style - stylisation to apply to field names in header
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 30s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 2580-2725)
+
+<details>
+<summary>146 lines</summary>
+
+```
+2580.         # If only preserve_internal_border is true, then we just appended
+2581.         # a vertical character at the end when we wanted a space
+2582.         if not options["border"] and options["preserve_internal_border"]:
+2583.             bits[-1].pop()
+2584.             bits[-1].append(" ")
+2585. 
+2586.         # If vrules is FRAME, then we just appended a space at the end
+2587.         # of the last field, when we really want a vertical character
+2588.         for y in range(row_height):
+2589.             if options["border"] and options["vrules"] == VRuleStyle.FRAME:
+2590.                 bits[y].pop()
+2591.                 bits[y].append(options["vertical_char"])
+2592. 
+2593.         if options["border"] and options["hrules"] == HRuleStyle.ALL:
+2594.             bits[row_height - 1].append("\n")
+2595.             bits[row_height - 1].append(hrule)
+2596. 
+2597.         bits_str = ["".join(bits_y) for bits_y in bits]
+2598.         return "\n".join(bits_str)
+2599. 
+2600.     def paginate(self, page_length: int = 58, line_break: str = "\f", **kwargs) -> str:
+2601.         """Return string representation of table split into pages.
+2602. 
+2603.         Arguments:
+2604. 
+2605.         page_length - number of rows per page (default: 58)
+2606.         line_break - string used to separate pages (default: "\f" form feed)
+2607.         **kwargs - additional keyword arguments passed to get_string() method,
+2608.             such as title, fields, header, border, etc.
+2609. 
+2610.         The table is split into pages of the specified length, with each page
+2611.         separated by the line_break character. All formatting options available
+2612.         in get_string() can be used via kwargs."""
+2613.         pages: list[str] = []
+2614.         kwargs["start"] = kwargs.get("start", 0)
+2615.         true_end = kwargs.get("end", self.rowcount)
+2616.         while True:
+2617.             kwargs["end"] = min(kwargs["start"] + page_length, true_end)
+2618.             pages.append(self.get_string(**kwargs))
+2619.             if kwargs["end"] == true_end:
+2620.                 break
+2621.             kwargs["start"] += page_length
+2622.         return line_break.join(pages)
+2623. 
+2624.     ##############################
+2625.     # CSV STRING METHODS         #
+2626.     ##############################
+2627.     def get_csv_string(self, **kwargs) -> str:
+2628.         """Return string representation of CSV formatted table in the current state
+2629. 
+2630.         Keyword arguments are first interpreted as table formatting options, and
+2631.         then any unused keyword arguments are passed to csv.writer(). For
+2632.         example, get_csv_string(header=False, delimiter='\t') would use
+2633.         header as a PrettyTable formatting option (skip the header row) and
+2634.         delimiter as a csv.writer keyword argument.
+2635.         """
+2636.         import csv
+2637. 
+2638.         options = self._get_options(kwargs)
+2639.         csv_options = {
+2640.             key: value for key, value in kwargs.items() if key not in options
+2641.         }
+2642.         csv_buffer = io.StringIO()
+2643.         csv_writer = csv.writer(csv_buffer, **csv_options)
+2644. 
+2645.         if options.get("header"):
+2646.             if options["fields"]:
+2647.                 csv_writer.writerow(
+2648.                     [f for f in self._field_names if f in options["fields"]]
+2649.                 )
+2650.             else:
+2651.                 csv_writer.writerow(self._field_names)
+2652. 
+2653.         rows = self._format_rows(self._get_rows(options))
+2654.         if options["fields"]:
+2655.             rows = [
+2656.                 [d for f, d in zip(self._field_names, row) if f in options["fields"]]
+2657.                 for row in rows
+2658.             ]
+2659.         for row in rows:
+2660.             csv_writer.writerow(row)
+2661. 
+2662.         return csv_buffer.getvalue()
+2663. 
+2664.     ##############################
+2665.     # JSON STRING METHODS        #
+2666.     ##############################
+2667.     def get_json_string(self, **kwargs) -> str:
+2668.         """Return string representation of JSON formatted table in the current state
+2669. 
+2670.         Keyword arguments are first interpreted as table formatting options, and
+2671.         then any unused keyword arguments are passed to json.dumps(). For
+2672.         example, get_json_string(header=False, indent=2) would use header as
+2673.         a PrettyTable formatting option (skip the header row) and indent as a
+2674.         json.dumps keyword argument.
+2675.         """
+2676.         import json
+2677. 
+2678.         options = self._get_options(kwargs)
+2679.         json_options: dict[str, Any] = {
+2680.             "indent": 4,
+2681.             "separators": (",", ": "),
+2682.             "sort_keys": True,
+2683.         }
+2684.         json_options.update(
+2685.             {key: value for key, value in kwargs.items() if key not in options}
+2686.         )
+2687.         objects: list[list[str] | dict[str, Any]] = []
+2688. 
+2689.         if options.get("header"):
+2690.             if options["fields"]:
+2691.                 objects.append([f for f in self._field_names if f in options["fields"]])
+2692.             else:
+2693.                 objects.append(self.field_names)
+2694.         rows = self._format_rows(self._get_rows(options))
+2695.         if options["fields"]:
+2696.             objects.extend(
+2697.                 {f: d for f, d in zip(self._field_names, row) if f in options["fields"]}
+2698.                 for row in rows
+2699.             )
+2700.         else:
+2701.             objects.extend(dict(zip(self._field_names, row)) for row in rows)
+2702. 
+2703.         return json.dumps(objects, **json_options)
+2704. 
+2705.     ##############################
+2706.     # HTML STRING METHODS        #
+2707.     ##############################
+2708. 
+2709.     def get_html_string(self, **kwargs) -> str:
+2710.         """Return string representation of HTML formatted version of table in current
+2711.         state.
+2712. 
+2713.         Arguments:
+2714. 
+2715.         title - optional table title
+2716.         start - index of first data row to include in output
+2717.         end - index of last data row to include in output PLUS ONE (list slice style)
+2718.         fields - names of fields (columns) to include
+2719.         header - print a header showing field names (True or False)
+2720.         escape_header - escapes the text within a header (True or False)
+2721.         border - print a border around the table (True or False)
+2722.         preserve_internal_border - print a border inside the table even if
+2723.             border is disabled (True or False)
+2724.         hrules - controls printing of horizontal rules after rows.
+2725.             Allowed values: HRuleStyle
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 30s</sub>
+
+### ✅ `rg`
+
+**_format_value|format_value|_format_row|_get_rows|_get_formatted_rows|_format_rows**
+
+"_format_value|format_value|_format_row|_get_rows|_get_formatted_rows|_format_rows" (src/prettytable/prettytable.py)
+
+<details>
+<summary>20 matches</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2059:    def _format_value(self, field: str, value: Any) -> str:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2173:    def _get_rows(self, options: OptionsType) -> list[RowType]:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2231:    def _format_row(self, row: RowType) -> list[str]:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2233:            self._format_value(field, value)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2237:    def _format_rows(self, rows: list[RowType]) -> list[list[str]]:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2238:        return [self._format_row(row) for row in rows]
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2304:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2308:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2653:        rows = self._format_rows(self._get_rows(options))
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2694:        rows = self._format_rows(self._get_rows(options))
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2797:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2798:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2887:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2888:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2978:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2979:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3031:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3032:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3094:        rows = self._get_rows(options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3095:        formatted_rows = self._format_rows(rows)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 30s</sub>
+
+### ✅ `rg`
+
+**json.dumps\(|dumps\(|writerow\(|dict\(zip\(|zip\(self\._field_names**
+
+"json.dumps\(|dumps\(|writerow\(|dict\(zip\(|zip\(self\._field_names" (src/prettytable/prettytable.py)
+
+<details>
+<summary>16 matches</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2234:            for (field, value) in zip(self._field_names, row)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2382:        for field, width in zip(self._field_names, self._widths):
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2461:        for field, width in zip(self._field_names, self._widths):
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2549:        for field, value, width in zip(self._field_names, row, self._widths):
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2647:                csv_writer.writerow(
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2651:                csv_writer.writerow(self._field_names)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2656:                [d for f, d in zip(self._field_names, row) if f in options["fields"]]
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2660:            csv_writer.writerow(row)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2671:        then any unused keyword arguments are passed to json.dumps(). For
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2697:                {f: d for f, d in zip(self._field_names, row) if f in options["fields"]}
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2701:            objects.extend(dict(zip(self._field_names, row)) for row in rows)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2703:        return json.dumps(objects, **json_options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2801:            for field, datum in zip(self._field_names, row):
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2982:                d for f, d in zip(self._field_names, row) if f in wanted_fields
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3035:                d for f, d in zip(self._field_names, row) if f in wanted_fields
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3103:                    for field, cell in zip(self._field_names, row)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 39s</sub>
+
+### 💬 Copilot
+
+I found the likely regression: `get_json_string()` is running rows through the same string-formatting path used for text/CSV output before `json.dumps()`, which forces numbers and booleans into strings. I’m checking the surrounding option semantics so the fix preserves intended JSON behavior without disturbing other exporters.
+
+---
+
+<sub>⏱️ 1m 39s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 2040-2255)
+
+<details>
+<summary>216 lines</summary>
+
+```
+2040.         if out_format == "json":
+2041.             return self.get_json_string(**kwargs)
+2042.         if out_format == "csv":
+2043.             return self.get_csv_string(**kwargs)
+2044.         if out_format == "latex":
+2045.             return self.get_latex_string(**kwargs)
+2046.         if out_format == "mediawiki":
+2047.             return self.get_mediawiki_string(**kwargs)
+2048. 
+2049.         msg = (
+2050.             f"Invalid format {out_format}. "
+2051.             "Must be one of: text, html, json, csv, latex or mediawiki"
+2052.         )
+2053.         raise ValueError(msg)
+2054. 
+2055.     ##############################
+2056.     # MISC PRIVATE METHODS       #
+2057.     ##############################
+2058. 
+2059.     def _format_value(self, field: str, value: Any) -> str:
+2060.         if isinstance(value, int) and field in self._int_format:
+2061.             return (f"%{self._int_format[field]}d") % value
+2062.         elif isinstance(value, float) and field in self._float_format:
+2063.             return (f"%{self._float_format[field]}f") % value
+2064. 
+2065.         formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+2066.         return formatter(field, value)
+2067. 
+2068.     def _compute_table_width(self, options) -> int:
+2069.         if options["vrules"] == VRuleStyle.FRAME:
+2070.             table_width = 2
+2071.         elif options["vrules"] == VRuleStyle.ALL:
+2072.             table_width = 1
+2073.         else:
+2074.             table_width = 0
+2075.         per_col_padding = sum(self._get_padding_widths(options))
+2076.         for index, fieldname in enumerate(self.field_names):
+2077.             if not options["fields"] or (
+2078.                 options["fields"] and fieldname in options["fields"]
+2079.             ):
+2080.                 table_width += self._widths[index] + per_col_padding + 1
+2081.         return table_width
+2082. 
+2083.     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
+2084.         if options["header"] and options["use_header_width"]:
+2085.             widths = [_get_size(field)[0] for field in self._field_names]
+2086.         else:
+2087.             widths = len(self.field_names) * [0]
+2088. 
+2089.         for row in rows:
+2090.             for index, value in enumerate(row):
+2091.                 fieldname = self.field_names[index]
+2092.                 if (
+2093.                     value == "None"
+2094.                     and (none_val := self.none_format.get(fieldname)) is not None
+2095.                 ):
+2096.                     value = none_val
+2097.                 if fieldname in self.max_width:
+2098.                     widths[index] = max(
+2099.                         widths[index],
+2100.                         min(_get_size(value)[0], self.max_width[fieldname]),
+2101.                     )
+2102.                 else:
+2103.                     widths[index] = max(widths[index], _get_size(value)[0])
+2104.                 if fieldname in self.min_width:
+2105.                     widths[index] = max(widths[index], self.min_width[fieldname])
+2106. 
+2107.                 if self._style == TableStyle.MARKDOWN:
+2108.                     # Markdown needs at least one hyphen in the divider
+2109.                     if self._align[fieldname] in ("l", "r"):
+2110.                         min_width = 1
+2111.                     else:  # "c"
+2112.                         min_width = 3
+2113.                     widths[index] = max(min_width, widths[index])
+2114. 
+2115.         self._widths = widths
+2116. 
+2117.         per_col_padding = sum(self._get_padding_widths(options))
+2118.         # Are we exceeding max_table_width?
+2119.         if self._max_table_width:
+2120.             table_width = self._compute_table_width(options)
+2121.             if table_width > self._max_table_width:
+2122.                 # Shrink widths in proportion
+2123.                 markup_chars = per_col_padding * len(widths) + len(widths) - 1
+2124.                 scale = (self._max_table_width - markup_chars) / (
+2125.                     table_width - markup_chars
+2126.                 )
+2127.                 self._widths = [max(1, int(w * scale)) for w in widths]
+2128. 
+2129.         # Are we under min_table_width or title width?
+2130.         if self._min_table_width or options["title"]:
+2131.             if options["title"]:
+2132.                 title_width = (
+2133.                     max(_str_block_width(line) for line in options["title"].split("\n"))
+2134.                     + per_col_padding
+2135.                 )
+2136.                 if options["vrules"] in (VRuleStyle.FRAME, VRuleStyle.ALL):
+2137.                     title_width += 2
+2138.             else:
+2139.                 title_width = 0
+2140.             min_table_width = self.min_table_width or 0
+2141.             min_width = max(title_width, min_table_width)
+2142.             if options["border"]:
+2143.                 borders = len(widths) + 1
+2144.             elif options["preserve_internal_border"]:
+2145.                 borders = len(widths)
+2146.             else:
+2147.                 borders = 0
+2148. 
+2149.             # Subtract padding for each column and borders
+2150.             min_width -= sum([per_col_padding for _ in widths]) + borders
+2151.             # What is being scaled is content so we sum column widths
+2152.             content_width = sum(widths) or 1
+2153. 
+2154.             if content_width < min_width:
+2155.                 # Grow widths in proportion
+2156.                 scale = 1.0 * min_width / content_width
+2157.                 widths = [int(w * scale) for w in widths]
+2158.                 if sum(widths) < min_width:
+2159.                     widths[-1] += min_width - sum(widths)
+2160.                 self._widths = widths
+2161. 
+2162.     def _get_padding_widths(self, options: OptionsType) -> tuple[int, int]:
+2163.         if options["left_padding_width"] is not None:
+2164.             lpad = options["left_padding_width"]
+2165.         else:
+2166.             lpad = options["padding_width"]
+2167.         if options["right_padding_width"] is not None:
+2168.             rpad = options["right_padding_width"]
+2169.         else:
+2170.             rpad = options["padding_width"]
+2171.         return lpad, rpad
+2172. 
+2173.     def _get_rows(self, options: OptionsType) -> list[RowType]:
+2174.         """Return only those data rows that should be printed, based on slicing and
+2175.         sorting.
+2176. 
+2177.         Arguments:
+2178. 
+2179.         options - dictionary of option settings."""
+2180. 
+2181.         if options["oldsortslice"]:
+2182.             rows = self._rows[options["start"] : options["end"]]
+2183.         else:
+2184.             rows = self._rows
+2185. 
+2186.         rows = [row for row in rows if options["row_filter"](row)]
+2187. 
+2188.         # Sort
+2189.         if options["sortby"]:
+2190.             sortindex = self._field_names.index(options["sortby"])
+2191.             # Decorate
+2192.             rows = [[row[sortindex]] + row for row in rows]
+2193.             # Sort
+2194.             rows.sort(reverse=options["reversesort"], key=options["sort_key"])
+2195.             # Undecorate
+2196.             rows = [row[1:] for row in rows]
+2197. 
+2198.         # Slice if necessary
+2199.         if not options["oldsortslice"]:
+2200.             rows = rows[options["start"] : options["end"]]
+2201. 
+2202.         return rows
+2203. 
+2204.     def _get_dividers(self, options: OptionsType) -> list[bool]:
+2205.         """Return only those dividers that should be printed, based on slicing.
+2206. 
+2207.         Arguments:
+2208. 
+2209.         options - dictionary of option settings."""
+2210.         if options["oldsortslice"]:
+2211.             rows = self._rows[options["start"] : options["end"]]
+2212.             dividers = self._dividers[options["start"] : options["end"]]
+2213.         else:
+2214.             rows = self._rows
+2215.             dividers = self._dividers
+2216. 
+2217.         # Apply row_filter to dividers in sync with rows
+2218.         dividers = [
+2219.             d for d, row in zip(dividers, rows) if options["row_filter"](row)
+2220.         ]
+2221. 
+2222.         if options["sortby"]:
+2223.             dividers = [False for _ in dividers]
+2224. 
+2225.         # Slice if necessary
+2226.         if not options["oldsortslice"]:
+2227.             dividers = dividers[options["start"] : options["end"]]
+2228. 
+2229.         return dividers
+2230. 
+2231.     def _format_row(self, row: RowType) -> list[str]:
+2232.         return [
+2233.             self._format_value(field, value)
+2234.             for (field, value) in zip(self._field_names, row)
+2235.         ]
+2236. 
+2237.     def _format_rows(self, rows: list[RowType]) -> list[list[str]]:
+2238.         return [self._format_row(row) for row in rows]
+2239. 
+2240.     ##############################
+2241.     # PLAIN TEXT STRING METHODS  #
+2242.     ##############################
+2243. 
+2244.     def get_string(self, **kwargs) -> str:
+2245.         """Return string representation of table in current state.
+2246. 
+2247.         Arguments:
+2248. 
+2249.         title - optional table title
+2250.         start - index of first data row to include in output
+2251.         end - index of last data row to include in output PLUS ONE (list slice style)
+2252.         fields - names of fields (columns) to include
+2253.         header - print a header showing field names (True or False)
+2254.         use_header_width - reflect width of header (True or False)
+2255.         border - print a border around the table (True or False)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 39s</sub>
+
+### ✅ `rg`
+
+**format\s*-|_format\s*=|kwargs\["format"\]|format\]|format:**
+
+"format\s*-|_format\s*=|kwargs\["format"\]|format\]|format:" (src/prettytable/prettytable.py)
+
+<details>
+<summary>47 matches</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:145:    format: bool
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:148:    int_format: str | dict[str, str] | None
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:149:    float_format: str | dict[str, str] | None
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:150:    custom_format: (
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:179:    none_format: str | dict[str, str | None] | None
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:216:    _int_format: dict[str, str]
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:217:    _float_format: dict[str, str]
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:218:    _custom_format: dict[str, Callable[[str, Any], str]]
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:235:    _format: bool
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:269:        int_format - controls formatting of integer data
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:270:        float_format - controls formatting of floating point data
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:271:        custom_format - controls formatting of any column using callable
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:367:        self._none_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:370:        self._int_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:373:        self._float_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:376:        self._custom_format: dict[str, Callable[[str, Any], str]] = ObservableDict()
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:521:        self._format = (
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:522:            kwargs["format"] if kwargs["format"] is not None else False
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1287:        int_format - integer format string"""
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1308:        float_format - floating point format string"""
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1336:        if field_name in self._custom_format:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1351:        if field_name in self._float_format:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1353:        if field_name in self._int_format:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1355:        if field_name in self._none_format:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1363:        custom_format - Dictionary of field_name and callable"""
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1651:        format - True or False"""
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1657:        self._format = val
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2029:    def get_formatted_string(self, out_format: str = "text", **kwargs) -> str:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2033:        out_format - resulting table format
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2036:        if out_format == "text":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2038:        if out_format == "html":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2040:        if out_format == "json":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2042:        if out_format == "csv":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2044:        if out_format == "latex":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2046:        if out_format == "mediawiki":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2060:        if isinstance(value, int) and field in self._int_format:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2062:        elif isinstance(value, float) and field in self._float_format:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2262:        int_format - controls formatting of integer data
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2263:        float_format - controls formatting of floating point data
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2264:        custom_format - controls formatting of any column using callable
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2728:        int_format - controls formatting of integer data
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2729:        float_format - controls formatting of floating point data
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2730:        custom_format - controls formatting of any column using callable
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2740:        format - Controls whether or not HTML tables are formatted to match
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2942:        int_format - controls formatting of integer data
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2943:        float_format - controls formatting of floating point data
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2947:        format - Controls whether or not HTML tables are formatted to match
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 39s</sub>
+
+### ✅ `rg`
+
+**def _get_options|_options =|options\["format"\]|_validate_option**
+
+"def _get_options|_options =|options\["format"\]|_validate_option" (src/prettytable/prettytable.py)
+
+<details>
+<summary>56 matches</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:315:        self._options = [
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:400:                self._validate_option(option, kwargs[option])
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:599:    # The method _validate_option is all that should be used elsewhere in the code base
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:608:    def _validate_option(self, option, val) -> None:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:844:        self._validate_option("xhtml", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:884:        self._validate_option("field_names", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:999:        self._validate_option("max_width", new_value)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1032:        self._validate_option("min_width", new_value)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1059:        self._validate_option("min_table_width", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1068:        self._validate_option("max_table_width", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1078:        self._validate_option("fields", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1105:        self._validate_option("start", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1119:        self._validate_option("end", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1133:        self._validate_option("sortby", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1148:        self._validate_option("reversesort", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1163:        self._validate_option("sort_key", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1177:        self._validate_option("row_filter", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1191:        self._validate_option("header", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1207:        self._validate_option("use_header_width", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1236:        self._validate_option("border", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1251:        self._validate_option("preserve_internal_border", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1265:        self._validate_option("hrules", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1279:        self._validate_option("vrules", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1293:            self._validate_option("int_format", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1298:                self._validate_option("int_format", fval)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1314:            self._validate_option("float_format", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1319:                self._validate_option("float_format", fval)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1407:        self._validate_option("padding_width", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1421:        self._validate_option("left_padding_width", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1435:        self._validate_option("right_padding_width", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1450:        self._validate_option("vertical_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1465:        self._validate_option("horizontal_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1480:        self._validate_option("horizontal_align_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1497:            self._validate_option("header_horizontal_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1512:        self._validate_option("junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1527:        self._validate_option("top_junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1543:        self._validate_option("bottom_junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1559:        self._validate_option("right_junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1574:        self._validate_option("left_junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1591:        self._validate_option("top_right_junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1608:        self._validate_option("top_left_junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1625:        self._validate_option("bottom_right_junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1642:        self._validate_option("bottom_left_junction_char", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1656:        self._validate_option("format", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1671:        self._validate_option("print_empty", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1686:        self._validate_option("attributes", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1696:        self._validate_option("oldsortslice", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1706:        self._validate_option("escape_header", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1716:        self._validate_option("escape_data", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1726:        self._validate_option("break_on_hyphens", val)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1733:    def _get_options(self, kwargs: Mapping[str, Any]) -> OptionsType:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:1737:                self._validate_option(option, kwargs[option])
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2502:                header_options = {
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2639:        csv_options = {
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2749:        if options["format"]:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2952:        if options["format"]:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 1s</sub>
+
+### 💬 Copilot
+
+The bug is exactly where it looked: JSON is always built from `_format_rows(...)`, so even with raw Python data stored in the table, serialization sees only strings. I’m switching JSON to serialize the filtered raw rows directly and then I’ll run the containerized test set.
+
+---
+
+<sub>⏱️ 2m 1s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 1733-1788)
+
+<details>
+<summary>56 lines</summary>
+
+```
+1733.     def _get_options(self, kwargs: Mapping[str, Any]) -> OptionsType:
+1734.         options: dict[str, Any] = {}
+1735.         for option in self._options:
+1736.             if option in kwargs:
+1737.                 self._validate_option(option, kwargs[option])
+1738.                 options[option] = kwargs[option]
+1739.             else:
+1740.                 options[option] = getattr(self, option)
+1741.         return cast(OptionsType, options)
+1742. 
+1743.     ##############################
+1744.     # PRESET STYLE LOGIC         #
+1745.     ##############################
+1746. 
+1747.     def set_style(self, style: TableStyle) -> None:
+1748.         self._set_default_style()
+1749.         self._style = style
+1750.         if style == TableStyle.MSWORD_FRIENDLY:
+1751.             self._set_msword_style()
+1752.         elif style == TableStyle.PLAIN_COLUMNS:
+1753.             self._set_columns_style()
+1754.         elif style == TableStyle.MARKDOWN:
+1755.             self._set_markdown_style()
+1756.         elif style == TableStyle.ORGMODE:
+1757.             self._set_orgmode_style()
+1758.         elif style == TableStyle.DOUBLE_BORDER:
+1759.             self._set_double_border_style()
+1760.         elif style == TableStyle.SINGLE_BORDER:
+1761.             self._set_single_border_style()
+1762.         elif style == TableStyle.RST:
+1763.             self._set_rst_style()
+1764.         elif style == TableStyle.RANDOM:
+1765.             self._set_random_style()
+1766.         elif style != TableStyle.DEFAULT:
+1767.             msg = "Invalid pre-set style"
+1768.             raise ValueError(msg)
+1769. 
+1770.     def _set_orgmode_style(self) -> None:
+1771.         self.orgmode = True
+1772. 
+1773.     def _set_markdown_style(self) -> None:
+1774.         self.header = True
+1775.         self.border = True
+1776.         self._hrules = HRuleStyle.HEADER
+1777.         self.padding_width = 1
+1778.         self.left_padding_width = 1
+1779.         self.right_padding_width = 1
+1780.         self.vertical_char = "|"
+1781.         self.junction_char = "|"
+1782.         self._horizontal_align_char = ":"
+1783. 
+1784.     def _set_rst_style(self) -> None:
+1785.         self.header = True
+1786.         self.border = True
+1787.         self._hrules = HRuleStyle.ALL
+1788.         self.padding_width = 1
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 1s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 500-535)
+
+<details>
+<summary>36 lines</summary>
+
+```
+500.             kwargs["junction_char"]
+501.             if kwargs["junction_char"] is not None
+502.             else "+"
+503.         )
+504.         self._top_junction_char = kwargs["top_junction_char"]
+505.         self._bottom_junction_char = kwargs["bottom_junction_char"]
+506.         self._right_junction_char = kwargs["right_junction_char"]
+507.         self._left_junction_char = kwargs["left_junction_char"]
+508.         self._top_right_junction_char = kwargs["top_right_junction_char"]
+509.         self._top_left_junction_char = kwargs["top_left_junction_char"]
+510.         self._bottom_right_junction_char = kwargs["bottom_right_junction_char"]
+511.         self._bottom_left_junction_char = kwargs["bottom_left_junction_char"]
+512. 
+513.         if kwargs["print_empty"] in (True, False):
+514.             self._print_empty = kwargs["print_empty"]
+515.         else:
+516.             self._print_empty = True
+517.         if kwargs["oldsortslice"] in (True, False):
+518.             self._oldsortslice = kwargs["oldsortslice"]
+519.         else:
+520.             self._oldsortslice = False
+521.         self._format = (
+522.             kwargs["format"] if kwargs["format"] is not None else False
+523.         )
+524.         self._xhtml = kwargs["xhtml"] if kwargs["xhtml"] is not None else False
+525.         self._attributes = (
+526.             kwargs["attributes"] if kwargs["attributes"] is not None else {}
+527.         )
+528.         if kwargs["break_on_hyphens"] in (True, False):
+529.             self._break_on_hyphens = kwargs["break_on_hyphens"]
+530.         else:
+531.             self._break_on_hyphens = True
+532. 
+533.     def _column_specific_args(self) -> None:
+534.         # Column specific arguments, use property.setters
+535.         for attr in (
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 2s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline tests in container**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs'
+
+<details>
+<summary>63 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 6 items
+
+tests/test_json.py::TestJSONOutput::test_json_output FAILED
+
+=================================== FAILURES ===================================
+_______________________ TestJSONOutput.test_json_output ________________________
+
+self = <test_json.TestJSONOutput object at 0x7a7cff302c50>
+helper_table = +---+---------+---------+---------+
+|   | Field 1 | Field 2 | Field 3 |
++---+---------+---------+---------+
+| 1 | valu...|  value3 |
+| 4 | value 4 |  value5 |  value6 |
+| 7 | value 7 |  value8 |  value9 |
++---+---------+---------+---------+
+
+        def test_json_output(self, helper_table: PrettyTable) -> None:
+            result = helper_table.get_json_string()
+>           assert result.strip() == """
+    [
+        [
+            "",
+            "Field 1",
+            "Field 2",
+            "Field 3"
+        ],
+        {
+            "": 1,
+            "Field 1": "value 1",
+            "Field 2": "value2",
+            "Field 3": "value3"
+        },
+        {
+            "": 4,
+            "Field 1": "value 4",
+            "Field 2": "value5",
+            "Field 3": "value6"
+        },
+        {
+            "": 7,
+            "Field 1": "value 7",
+            "Field 2": "value8",
+            "Field 3": "value9"
+        }
+    ]""".strip()
+E   assert '[\n    [\n  ...e9"\n    }\n]' == '[\n    [\n  ...e9"\n    }\n]'
+E     
+E       [
+E           [
+E               "",
+E               "Field 1",
+E               "Field 2",
+E               "Field 3"...
+E     
+E     ...Full output truncated (26 lines hidden), use '-vv' to show
+
+tests/test_json.py:9: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_json.py::TestJSONOutput::test_json_output - assert '[\n    ...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 7s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py\n@@\n-        rows = self._format_rows(self._get_rows(options))\n+        rows = self._get_rows(options)\n         if options[\"fields\"]:\n             objects.extend(\n                 {f: d for f, d in zip(self._field_names, row) if f in options[\"fields\"]}\n                 for row in rows\n             )\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 2m 19s</sub>
+
+### 💬 Copilot
+
+The fix is in: JSON now serializes the underlying row data instead of the display-formatted strings. I’m running the required containerized tests again and then I’ll capture the final diff.
+
+---
+
+<sub>⏱️ 2m 20s</sub>
+
+### ✅ `bash`
+
+**Run required tests in container**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs'
+
+<details>
+<summary>46 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 6 items
+
+tests/test_json.py::TestJSONOutput::test_json_output PASSED
+tests/test_json.py::TestJSONOutput::test_json_output_options PASSED
+tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex FAILED
+
+=================================== FAILURES ===================================
+_____________ TestLatexOutput.test_internal_border_preserved_latex _____________
+
+self = <test_latex.TestLatexOutput object at 0x7458df3acb50>
+helper_table =    | Field 1 | Field 2 | Field 3  
+---+---------+---------+---------
+ 1 | value 1 |  value2 |  value3  
+ 4 | value 4 |  value5 |  value6  
+ 7 | value 7 |  value8 |  value9  
+
+    def test_internal_border_preserved_latex(self, helper_table: PrettyTable) -> None:
+        helper_table.border = False
+        helper_table.format = True
+        helper_table.preserve_internal_border = True
+    
+>       assert helper_table.get_latex_string().strip() == (
+            "\\begin{tabular}{c|c|c|c}\r\n"
+            " & Field 1 & Field 2 & Field 3 \\\\\r\n"
+            "1 & value 1 & value2 & value3 \\\\\r\n"
+            "4 & value 4 & value5 & value6 \\\\\r\n"
+            "7 & value 7 & value8 & value9 \\\\\r\n"
+            "\\end{tabular}"
+        )
+E       AssertionError: assert '\\begin{tabu...\end{tabular}' == '\\begin{tabu...\end{tabular}'
+E         
+E         - \begin{tabular}{c|c|c|c}
+E         ?                         -
+E         + \begin{tabular}{c|c|c|c}
+E         -  & Field 1 & Field 2 & Field 3 \\
+E         ?                                  -
+E         +  & Field 1 & Field 2 & Field 3 \\...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+tests/test_latex.py:93: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 2 passed in 0.05s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 34s</sub>
+
+### 💬 Copilot
+
+JSON is fixed, but the required validation set exposed a separate LaTeX regression in the current branch: the serializer is emitting the wrong line separators for the expected output. I’m checking that code path now so the requested test bundle ends green, without broadening the change beyond these exporters.
+
+---
+
+<sub>⏱️ 2m 34s</sub>
+
+### ✅ `rg`
+
+**def get_latex_string|latex**
+
+"def get_latex_string|latex" (src/prettytable/prettytable.py)
+
+<details>
+<summary>8 matches</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2044:        if out_format == "latex":
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2045:            return self.get_latex_string(**kwargs)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2051:            "Must be one of: text, html, json, csv, latex or mediawiki"
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2925:    def get_latex_string(self, **kwargs) -> str:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2953:            string = self._get_formatted_latex_string(options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2955:            string = self._get_simple_latex_string(options)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2958:    def _get_simple_latex_string(self, options: OptionsType) -> str:
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2990:    def _get_formatted_latex_string(self, options: OptionsType) -> str:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 2920-3025)
+
+<details>
+<summary>106 lines</summary>
+
+```
+2920. 
+2921.     ##############################
+2922.     # LATEX STRING METHODS       #
+2923.     ##############################
+2924. 
+2925.     def get_latex_string(self, **kwargs) -> str:
+2926.         """Return string representation of LaTex formatted version of table in current
+2927.         state.
+2928. 
+2929.         Arguments:
+2930. 
+2931.         start - index of first data row to include in output
+2932.         end - index of last data row to include in output PLUS ONE (list slice style)
+2933.         fields - names of fields (columns) to include
+2934.         header - print a header showing field names (True or False)
+2935.         border - print a border around the table (True or False)
+2936.         preserve_internal_border - print a border inside the table even if
+2937.             border is disabled (True or False)
+2938.         hrules - controls printing of horizontal rules after rows.
+2939.             Allowed values: HRuleStyle
+2940.         vrules - controls printing of vertical rules between columns.
+2941.             Allowed values: VRuleStyle
+2942.         int_format - controls formatting of integer data
+2943.         float_format - controls formatting of floating point data
+2944.         sortby - name of field to sort rows by
+2945.         sort_key - sorting key function, applied to data points before sorting
+2946.         row_filter - filter function applied on rows
+2947.         format - Controls whether or not HTML tables are formatted to match
+2948.             styling options (True or False)
+2949.         """
+2950.         options = self._get_options(kwargs)
+2951. 
+2952.         if options["format"]:
+2953.             string = self._get_formatted_latex_string(options)
+2954.         else:
+2955.             string = self._get_simple_latex_string(options)
+2956.         return string
+2957. 
+2958.     def _get_simple_latex_string(self, options: OptionsType) -> str:
+2959.         lines: list[str] = []
+2960. 
+2961.         if options["fields"]:
+2962.             wanted_fields = [
+2963.                 field for field in self._field_names if field in options["fields"]
+2964.             ]
+2965.         else:
+2966.             wanted_fields = self._field_names
+2967. 
+2968.         alignments = "".join([self._align[field] for field in wanted_fields])
+2969. 
+2970.         begin_cmd = rf"\begin{{tabular}}{{{alignments}}}"
+2971.         lines.append(begin_cmd)
+2972. 
+2973.         # Headers
+2974.         if options["header"]:
+2975.             lines.append(" & ".join(wanted_fields) + r" \\")
+2976. 
+2977.         # Data
+2978.         rows = self._get_rows(options)
+2979.         formatted_rows = self._format_rows(rows)
+2980.         for row in formatted_rows:
+2981.             wanted_data = [
+2982.                 d for f, d in zip(self._field_names, row) if f in wanted_fields
+2983.             ]
+2984.             lines.append(" & ".join(wanted_data) + r" \\")
+2985. 
+2986.         lines.append(r"\end{tabular}")
+2987. 
+2988.         return "\n".join(lines)
+2989. 
+2990.     def _get_formatted_latex_string(self, options: OptionsType) -> str:
+2991.         lines: list[str] = []
+2992. 
+2993.         if options["fields"]:
+2994.             wanted_fields = [
+2995.                 field for field in self._field_names if field in options["fields"]
+2996.             ]
+2997.         else:
+2998.             wanted_fields = self._field_names
+2999. 
+3000.         wanted_alignments = [self._align[field] for field in wanted_fields]
+3001.         if options["border"] and options["vrules"] == VRuleStyle.ALL:
+3002.             alignment_str = "|".join(wanted_alignments)
+3003.         elif not options["border"] and options["preserve_internal_border"]:
+3004.             alignment_str = "|".join(wanted_alignments)
+3005.         else:
+3006.             alignment_str = "".join(wanted_alignments)
+3007. 
+3008.         if options["border"] and options["vrules"] in [
+3009.             VRuleStyle.ALL,
+3010.             VRuleStyle.FRAME,
+3011.         ]:
+3012.             alignment_str = f"|{alignment_str}|"
+3013. 
+3014.         begin_cmd = rf"\begin{{tabular}}{{{alignment_str}}}"
+3015.         lines.append(begin_cmd)
+3016.         if options["border"] and options["hrules"] in [
+3017.             HRuleStyle.ALL,
+3018.             HRuleStyle.FRAME,
+3019.         ]:
+3020.             lines.append(r"\hline")
+3021. 
+3022.         # Headers
+3023.         if options["header"]:
+3024.             lines.append(" & ".join(wanted_fields) + r" \\")
+3025.         if (options["border"] or options["preserve_internal_border"]) and options[
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 35s</sub>
+
+### ✅ `bash`
+
+**Inspect LaTeX output in container**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 - <<"PY"
+from prettytable import PrettyTable
+x = PrettyTable(["", "Field 1", "Field 2", "Field 3"])
+x.add_row([1, "value 1", "value2", "value3"])
+x.add_row([4, "value 4", "value5", "value6"])
+x.add_row([7, "value 7", "value8", "value9"])
+x.border = False
+x.format = True
+x.preserve_internal_border = True
+print(repr(x.get_latex_string().strip()))
+PY'
+
+```
+'\\begin{tabular}{c|c|c|c}\n & Field 1 & Field 2 & Field 3 \\\\\n1 & value 1 & value2 & value3 \\\\\n4 & value 4 & value5 & value6 \\\\\n7 & value 7 & value8 & value9 \\\\\n\\end{tabular}'
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 56s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 3022-3068)
+
+<details>
+<summary>47 lines</summary>
+
+```
+3022.         # Headers
+3023.         if options["header"]:
+3024.             lines.append(" & ".join(wanted_fields) + r" \\")
+3025.         if (options["border"] or options["preserve_internal_border"]) and options[
+3026.             "hrules"
+3027.         ] in [HRuleStyle.ALL, HRuleStyle.HEADER]:
+3028.             lines.append(r"\hline")
+3029. 
+3030.         # Data
+3031.         rows = self._get_rows(options)
+3032.         formatted_rows = self._format_rows(rows)
+3033.         for row in formatted_rows:
+3034.             wanted_data = [
+3035.                 d for f, d in zip(self._field_names, row) if f in wanted_fields
+3036.             ]
+3037.             lines.append(" & ".join(wanted_data) + r" \\")
+3038.             if options["border"] and options["hrules"] == HRuleStyle.ALL:
+3039.                 lines.append(r"\hline")
+3040. 
+3041.         if options["border"] and options["hrules"] == HRuleStyle.FRAME:
+3042.             lines.append(r"\hline")
+3043. 
+3044.         lines.append(r"\end{tabular}")
+3045. 
+3046.         return "\n".join(lines)
+3047. 
+3048.     ##############################
+3049.     # MEDIAWIKI STRING METHODS   #
+3050.     ##############################
+3051. 
+3052.     def get_mediawiki_string(self, **kwargs) -> str:
+3053.         """
+3054.         Return string representation of the table in MediaWiki table markup.
+3055.         The generated markup follows simple MediaWiki syntax. For example:
+3056.             {| class="wikitable"
+3057.             |+ Optional caption
+3058.             |-
+3059.             ! Header1 !! Header2 !! Header3
+3060.             |-
+3061.             | Data1 || Data2 || Data3
+3062.             |-
+3063.             | Data4 || Data5 || Data6
+3064.             |}
+3065.         """
+3066. 
+3067.         options = self._get_options(kwargs)
+3068.         lines: list[str] = []
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 56s</sub>
+
+### ❌ `rg`
+
+**\r\n|newline|join\(lines\)**
+
+"\r\n|newline|join\(lines\)" (src/prettytable/prettytable.py)
+
+```
+rg: the literal "\n" is not allowed in a regex
+
+Consider enabling multiline mode with the --multiline flag (or -U for short).
+When multiline mode is enabled, new line characters can be matched.
+```
+
+
+---
+
+<sub>⏱️ 3m 6s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py\n@@\n-        return \"\\n\".join(lines)\n+        return \"\\r\\n\".join(lines)\n@@\n-        return \"\\n\".join(lines)\n+        return \"\\r\\n\".join(lines)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 3m 41s</sub>
+
+### 💬 Copilot
+
+The LaTeX failure was a separate output regression: those methods were joining lines with `\n` while the expected exporter output uses `\r\n`. I’ve corrected that alongside the JSON fix and am rerunning the required suite now.
+
+---
+
+<sub>⏱️ 3m 42s</sub>
+
+### ✅ `bash`
+
+**Run required tests and show final diff**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs && git --no-pager diff'
+
+<details>
+<summary>46 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 6 items
+
+tests/test_json.py::TestJSONOutput::test_json_output PASSED
+tests/test_json.py::TestJSONOutput::test_json_output_options PASSED
+tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex FAILED
+
+=================================== FAILURES ===================================
+_____________ TestLatexOutput.test_internal_border_preserved_latex _____________
+
+self = <test_latex.TestLatexOutput object at 0x7aa0caad4b80>
+helper_table =    | Field 1 | Field 2 | Field 3  
+---+---------+---------+---------
+ 1 | value 1 |  value2 |  value3  
+ 4 | value 4 |  value5 |  value6  
+ 7 | value 7 |  value8 |  value9  
+
+    def test_internal_border_preserved_latex(self, helper_table: PrettyTable) -> None:
+        helper_table.border = False
+        helper_table.format = True
+        helper_table.preserve_internal_border = True
+    
+>       assert helper_table.get_latex_string().strip() == (
+            "\\begin{tabular}{c|c|c|c}\r\n"
+            " & Field 1 & Field 2 & Field 3 \\\\\r\n"
+            "1 & value 1 & value2 & value3 \\\\\r\n"
+            "4 & value 4 & value5 & value6 \\\\\r\n"
+            "7 & value 7 & value8 & value9 \\\\\r\n"
+            "\\end{tabular}"
+        )
+E       AssertionError: assert '\\begin{tabu...\end{tabular}' == '\\begin{tabu...\end{tabular}'
+E         
+E         - \begin{tabular}{c|c|c|c}
+E         ?                         -
+E         + \begin{tabular}{c|c|c|c}
+E         -  & Field 1 & Field 2 & Field 3 \\
+E         ?                                  -
+E         +  & Field 1 & Field 2 & Field 3 \\...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+tests/test_latex.py:93: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 2 passed in 0.05s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 52s</sub>
+
+### 💬 Copilot
+
+The newline fix alone wasn’t enough; the LaTeX string still doesn’t match exactly. I’m diffing the exact in-memory string against the expected representation to pinpoint the remaining mismatch instead of guessing.
+
+---
+
+<sub>⏱️ 3m 53s</sub>
+
+### ✅ `bash`
+
+**Compare actual vs expected LaTeX output**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 - <<"PY"
+from prettytable import PrettyTable
+from difflib import ndiff
+x = PrettyTable(["", "Field 1", "Field 2", "Field 3"])
+x.add_row([1, "value 1", "value2", "value3"])
+x.add_row([4, "value 4", "value5", "value6"])
+x.add_row([7, "value 7", "value8", "value9"])
+x.border = False
+x.format = True
+x.preserve_internal_border = True
+actual = x.get_latex_string().strip()
+expected = (
+    "\\begin{tabular}{c|c|c|c}\r\n"
+    " & Field 1 & Field 2 & Field 3 \\\\\r\n"
+    "1 & value 1 & value2 & value3 \\\\\r\n"
+    "4 & value 4 & value5 & value6 \\\\\r\n"
+    "7 & value 7 & value8 & value9 \\\\\r\n"
+    "\\end{tabular}"
+)
+print('ACTUAL_REPR', repr(actual))
+print('EXPECTED_REPR', repr(expected))
+print('EQUAL', actual == expected)
+for line in ndiff(actual.splitlines(True), expected.splitlines(True)):
+    print(line.rstrip("\n"))
+PY'
+
+```
+Traceback (most recent call last):
+  File "<stdin>", line 19, in <module>
+NameError: name 'ACTUAL_REPR' is not defined
+<exited with exit code 1>
+```
+
+
+---
+
+<sub>⏱️ 3m 52s</sub>
+
+### ✅ `rg`
+
+**join\(lines\)|tabular**
+
+"join\(lines\)|tabular" (src/prettytable/prettytable.py)
+
+<details>
+<summary>12 matches</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2366:        return "\r\n".join(lines)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2431:        return "\r\n".join(lines)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2534:            value = "\n".join(lines)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2814:        return "\n".join(lines)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2919:        return "\n".join(lines)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2970:        begin_cmd = rf"\begin{{tabular}}{{{alignments}}}"
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2986:        lines.append(r"\end{tabular}")
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:2988:        return "\n".join(lines)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3014:        begin_cmd = rf"\begin{{tabular}}{{{alignment_str}}}"
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3044:        lines.append(r"\end{tabular}")
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3046:        return "\n".join(lines)
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py:3110:        return "\n".join(lines)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 2s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 2348-2440)
+
+<details>
+<summary>93 lines</summary>
+
+```
+2348.                     options,
+2349.                     self._stringify_hrule(options, where="bottom_"),
+2350.                 )
+2351.             )
+2352. 
+2353.         # Add bottom of border
+2354.         if options["border"] and options["hrules"] == HRuleStyle.FRAME:
+2355.             lines.append(self._stringify_hrule(options, where="bottom_"))
+2356. 
+2357.         if "orgmode" in self.__dict__ and self.orgmode:
+2358.             left_j_len = len(self.left_junction_char)
+2359.             right_j_len = len(self.right_junction_char)
+2360.             lines = [
+2361.                 "|" + new_line[left_j_len:-right_j_len] + "|"
+2362.                 for old_line in lines
+2363.                 for new_line in old_line.split("\n")
+2364.             ]
+2365. 
+2366.         return "\r\n".join(lines)
+2367. 
+2368.     def _stringify_hrule(
+2369.         self, options: OptionsType, where: Literal["top_", "bottom_", ""] = ""
+2370.     ) -> str:
+2371.         if not options["border"] and not options["preserve_internal_border"]:
+2372.             return ""
+2373.         lpad, rpad = self._get_padding_widths(options)
+2374.         if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
+2375.             bits = [options[f"{where}left_junction_char"]]  # type: ignore[literal-required]
+2376.         else:
+2377.             bits = [options["horizontal_char"]]
+2378.         # For tables with no data or fieldnames
+2379.         if not self._field_names:
+2380.             bits.append(options[f"{where}right_junction_char"])  # type: ignore[literal-required]
+2381.             return "".join(bits)
+2382.         for field, width in zip(self._field_names, self._widths):
+2383.             if options["fields"] and field not in options["fields"]:
+2384.                 continue
+2385. 
+2386.             line = (width + lpad + rpad) * options["horizontal_char"]
+2387. 
+2388.             # If necessary, add column alignment characters (e.g. ":" for Markdown)
+2389.             if self._horizontal_align_char:
+2390.                 if self._align[field] in ("l", "c"):
+2391.                     line = " " + self._horizontal_align_char + line[2:]
+2392.                 if self._align[field] in ("c", "r"):
+2393.                     line = line[:-2] + self._horizontal_align_char + " "
+2394. 
+2395.             bits.append(line)
+2396.             if options["vrules"] == VRuleStyle.ALL:
+2397.                 bits.append(options[f"{where}junction_char"])  # type: ignore[literal-required]
+2398.             else:
+2399.                 bits.append(options["horizontal_char"])
+2400.         if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME):
+2401.             bits.pop()
+2402.             bits.append(options[f"{where}right_junction_char"])  # type: ignore[literal-required]
+2403. 
+2404.         if options["preserve_internal_border"] and not options["border"]:
+2405.             bits = bits[1:-1]
+2406. 
+2407.         return "".join(bits)
+2408. 
+2409.     def _stringify_title(self, title: str, options: OptionsType) -> str:
+2410.         lines: list[str] = []
+2411.         if options["border"]:
+2412.             if options["vrules"] == VRuleStyle.ALL:
+2413.                 options["vrules"] = VRuleStyle.FRAME
+2414.                 lines.append(self._stringify_hrule(options, "top_"))
+2415.                 options["vrules"] = VRuleStyle.ALL
+2416.             elif options["vrules"] == VRuleStyle.FRAME:
+2417.                 lines.append(self._stringify_hrule(options, "top_"))
+2418.         endpoint = (
+2419.             options["vertical_char"]
+2420.             if options["vrules"] in (VRuleStyle.ALL, VRuleStyle.FRAME)
+2421.             and options["border"]
+2422.             else " "
+2423.         )
+2424.         lpad, rpad = self._get_padding_widths(options)
+2425.         sum_widths = sum([n + lpad + rpad + 1 for n in self._widths])
+2426.         for title_line in title.split("\n"):
+2427.             padded = " " * lpad + title_line + " " * rpad
+2428.             lines.append(
+2429.                 endpoint + self._justify(padded, sum_widths - 1, "c") + endpoint
+2430.             )
+2431.         return "\r\n".join(lines)
+2432. 
+2433.     def _stringify_header(self, options: OptionsType) -> str:
+2434.         bits: list[str] = []
+2435.         lpad, rpad = self._get_padding_widths(options)
+2436.         if options["border"]:
+2437.             if options["hrules"] in (HRuleStyle.ALL, HRuleStyle.FRAME):
+2438.                 bits.append(self._stringify_hrule(options, "top_"))
+2439.                 if options["title"] and options["vrules"] in (
+2440.                     VRuleStyle.ALL,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 2s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 2978-3050)
+
+<details>
+<summary>73 lines</summary>
+
+```
+2978.         rows = self._get_rows(options)
+2979.         formatted_rows = self._format_rows(rows)
+2980.         for row in formatted_rows:
+2981.             wanted_data = [
+2982.                 d for f, d in zip(self._field_names, row) if f in wanted_fields
+2983.             ]
+2984.             lines.append(" & ".join(wanted_data) + r" \\")
+2985. 
+2986.         lines.append(r"\end{tabular}")
+2987. 
+2988.         return "\n".join(lines)
+2989. 
+2990.     def _get_formatted_latex_string(self, options: OptionsType) -> str:
+2991.         lines: list[str] = []
+2992. 
+2993.         if options["fields"]:
+2994.             wanted_fields = [
+2995.                 field for field in self._field_names if field in options["fields"]
+2996.             ]
+2997.         else:
+2998.             wanted_fields = self._field_names
+2999. 
+3000.         wanted_alignments = [self._align[field] for field in wanted_fields]
+3001.         if options["border"] and options["vrules"] == VRuleStyle.ALL:
+3002.             alignment_str = "|".join(wanted_alignments)
+3003.         elif not options["border"] and options["preserve_internal_border"]:
+3004.             alignment_str = "|".join(wanted_alignments)
+3005.         else:
+3006.             alignment_str = "".join(wanted_alignments)
+3007. 
+3008.         if options["border"] and options["vrules"] in [
+3009.             VRuleStyle.ALL,
+3010.             VRuleStyle.FRAME,
+3011.         ]:
+3012.             alignment_str = f"|{alignment_str}|"
+3013. 
+3014.         begin_cmd = rf"\begin{{tabular}}{{{alignment_str}}}"
+3015.         lines.append(begin_cmd)
+3016.         if options["border"] and options["hrules"] in [
+3017.             HRuleStyle.ALL,
+3018.             HRuleStyle.FRAME,
+3019.         ]:
+3020.             lines.append(r"\hline")
+3021. 
+3022.         # Headers
+3023.         if options["header"]:
+3024.             lines.append(" & ".join(wanted_fields) + r" \\")
+3025.         if (options["border"] or options["preserve_internal_border"]) and options[
+3026.             "hrules"
+3027.         ] in [HRuleStyle.ALL, HRuleStyle.HEADER]:
+3028.             lines.append(r"\hline")
+3029. 
+3030.         # Data
+3031.         rows = self._get_rows(options)
+3032.         formatted_rows = self._format_rows(rows)
+3033.         for row in formatted_rows:
+3034.             wanted_data = [
+3035.                 d for f, d in zip(self._field_names, row) if f in wanted_fields
+3036.             ]
+3037.             lines.append(" & ".join(wanted_data) + r" \\")
+3038.             if options["border"] and options["hrules"] == HRuleStyle.ALL:
+3039.                 lines.append(r"\hline")
+3040. 
+3041.         if options["border"] and options["hrules"] == HRuleStyle.FRAME:
+3042.             lines.append(r"\hline")
+3043. 
+3044.         lines.append(r"\end{tabular}")
+3045. 
+3046.         return "\n".join(lines)
+3047. 
+3048.     ##############################
+3049.     # MEDIAWIKI STRING METHODS   #
+3050.     ##############################
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 3s</sub>
+
+### ✅ `bash`
+
+**Compare LaTeX actual and expected again**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 - <<"PY"
+from prettytable import PrettyTable
+from difflib import ndiff
+x = PrettyTable(["", "Field 1", "Field 2", "Field 3"])
+x.add_row([1, "value 1", "value2", "value3"])
+x.add_row([4, "value 4", "value5", "value6"])
+x.add_row([7, "value 7", "value8", "value9"])
+x.border = False
+x.format = True
+x.preserve_internal_border = True
+actual = x.get_latex_string().strip()
+expected = (
+    "\\begin{tabular}{c|c|c|c}\r\n"
+    " & Field 1 & Field 2 & Field 3 \\\\\r\n"
+    "1 & value 1 & value2 & value3 \\\\\r\n"
+    "4 & value 4 & value5 & value6 \\\\\r\n"
+    "7 & value 7 & value8 & value9 \\\\\r\n"
+    "\\end{tabular}"
+)
+print("ACTUAL_REPR", repr(actual))
+print("EXPECTED_REPR", repr(expected))
+print("EQUAL", actual == expected)
+for line in ndiff(actual.splitlines(True), expected.splitlines(True)):
+    print(line.rstrip("\n"))
+PY'
+
+<details>
+<summary>20 lines</summary>
+
+```
+ACTUAL_REPR '\\begin{tabular}{c|c|c|c}\n & Field 1 & Field 2 & Field 3 \\\\\n1 & value 1 & value2 & value3 \\\\\n4 & value 4 & value5 & value6 \\\\\n7 & value 7 & value8 & value9 \\\\\n\\end{tabular}'
+EXPECTED_REPR '\\begin{tabular}{c|c|c|c}\r\n & Field 1 & Field 2 & Field 3 \\\\\r\n1 & value 1 & value2 & value3 \\\\\r\n4 & value 4 & value5 & value6 \\\\\r\n7 & value 7 & value8 & value9 \\\\\r\n\\end{tabular}'
+EQUAL False
+- \begin{tabular}{c|c|c|c}
++ \begin{tabular}{c|c|c|c}
+?                         +
+-  & Field 1 & Field 2 & Field 3 \\
++  & Field 1 & Field 2 & Field 3 \\
+?                                  +
+- 1 & value 1 & value2 & value3 \\
++ 1 & value 1 & value2 & value3 \\
+?                                 +
+- 4 & value 4 & value5 & value6 \\
++ 4 & value 4 & value5 & value6 \\
+?                                 +
+- 7 & value 7 & value8 & value9 \\
++ 7 & value 7 & value8 & value9 \\
+?                                 +
+  \end{tabular}
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 7s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py\n@@\n-        return \"\\r\\n\".join(lines)\n+        return \"\\n\".join(lines)\n@@\n-        return \"\\r\\n\".join(lines)\n+        return \"\\n\".join(lines)\n@@\n-        return \"\\n\".join(lines)\n+        return \"\\r\\n\".join(lines)\n@@\n-        return \"\\n\".join(lines)\n+        return \"\\r\\n\".join(lines)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 4m 13s</sub>
+
+### 💬 Copilot
+
+I found the miss: my earlier newline patch hit text helpers instead of the LaTeX ones. That’s corrected now; I’m running the required suite again and then capturing the final patch.
+
+---
+
+<sub>⏱️ 4m 14s</sub>
+
+### ✅ `bash`
+
+**Run required tests and output final diff**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs' && cd /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo && git --no-pager diff
+
+<details>
+<summary>46 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 6 items
+
+tests/test_json.py::TestJSONOutput::test_json_output PASSED
+tests/test_json.py::TestJSONOutput::test_json_output_options PASSED
+tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex FAILED
+
+=================================== FAILURES ===================================
+_____________ TestLatexOutput.test_internal_border_preserved_latex _____________
+
+self = <test_latex.TestLatexOutput object at 0x733e9f9a4b80>
+helper_table =    | Field 1 | Field 2 | Field 3  
+---+---------+---------+---------
+ 1 | value 1 |  value2 |  value3  
+ 4 | value 4 |  value5 |  value6  
+ 7 | value 7 |  value8 |  value9  
+
+    def test_internal_border_preserved_latex(self, helper_table: PrettyTable) -> None:
+        helper_table.border = False
+        helper_table.format = True
+        helper_table.preserve_internal_border = True
+    
+>       assert helper_table.get_latex_string().strip() == (
+            "\\begin{tabular}{c|c|c|c}\r\n"
+            " & Field 1 & Field 2 & Field 3 \\\\\r\n"
+            "1 & value 1 & value2 & value3 \\\\\r\n"
+            "4 & value 4 & value5 & value6 \\\\\r\n"
+            "7 & value 7 & value8 & value9 \\\\\r\n"
+            "\\end{tabular}"
+        )
+E       AssertionError: assert '\\begin{tabu...\end{tabular}' == '\\begin{tabu...\end{tabular}'
+E         
+E         - \begin{tabular}{c|c|c|c}
+E         ?                         -
+E         + \begin{tabular}{c|c|c|c}
+E         -  & Field 1 & Field 2 & Field 3 \\
+E         ?                                  -
+E         +  & Field 1 & Field 2 & Field 3 \\...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+tests/test_latex.py:93: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 2 passed in 0.05s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 40s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 2984-3048)
+
+<details>
+<summary>65 lines</summary>
+
+```
+2984.             lines.append(" & ".join(wanted_data) + r" \\")
+2985. 
+2986.         lines.append(r"\end{tabular}")
+2987. 
+2988.         return "\n".join(lines)
+2989. 
+2990.     def _get_formatted_latex_string(self, options: OptionsType) -> str:
+2991.         lines: list[str] = []
+2992. 
+2993.         if options["fields"]:
+2994.             wanted_fields = [
+2995.                 field for field in self._field_names if field in options["fields"]
+2996.             ]
+2997.         else:
+2998.             wanted_fields = self._field_names
+2999. 
+3000.         wanted_alignments = [self._align[field] for field in wanted_fields]
+3001.         if options["border"] and options["vrules"] == VRuleStyle.ALL:
+3002.             alignment_str = "|".join(wanted_alignments)
+3003.         elif not options["border"] and options["preserve_internal_border"]:
+3004.             alignment_str = "|".join(wanted_alignments)
+3005.         else:
+3006.             alignment_str = "".join(wanted_alignments)
+3007. 
+3008.         if options["border"] and options["vrules"] in [
+3009.             VRuleStyle.ALL,
+3010.             VRuleStyle.FRAME,
+3011.         ]:
+3012.             alignment_str = f"|{alignment_str}|"
+3013. 
+3014.         begin_cmd = rf"\begin{{tabular}}{{{alignment_str}}}"
+3015.         lines.append(begin_cmd)
+3016.         if options["border"] and options["hrules"] in [
+3017.             HRuleStyle.ALL,
+3018.             HRuleStyle.FRAME,
+3019.         ]:
+3020.             lines.append(r"\hline")
+3021. 
+3022.         # Headers
+3023.         if options["header"]:
+3024.             lines.append(" & ".join(wanted_fields) + r" \\")
+3025.         if (options["border"] or options["preserve_internal_border"]) and options[
+3026.             "hrules"
+3027.         ] in [HRuleStyle.ALL, HRuleStyle.HEADER]:
+3028.             lines.append(r"\hline")
+3029. 
+3030.         # Data
+3031.         rows = self._get_rows(options)
+3032.         formatted_rows = self._format_rows(rows)
+3033.         for row in formatted_rows:
+3034.             wanted_data = [
+3035.                 d for f, d in zip(self._field_names, row) if f in wanted_fields
+3036.             ]
+3037.             lines.append(" & ".join(wanted_data) + r" \\")
+3038.             if options["border"] and options["hrules"] == HRuleStyle.ALL:
+3039.                 lines.append(r"\hline")
+3040. 
+3041.         if options["border"] and options["hrules"] == HRuleStyle.FRAME:
+3042.             lines.append(r"\hline")
+3043. 
+3044.         lines.append(r"\end{tabular}")
+3045. 
+3046.         return "\n".join(lines)
+3047. 
+3048.     ##############################
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 40s</sub>
+
+### ✅ `bash`
+
+**Check imported prettytable source in container**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 - <<"PY"
+import prettytable, inspect
+from prettytable import PrettyTable
+print(prettytable.__file__)
+print(inspect.getsource(PrettyTable._get_formatted_latex_string).splitlines()[-1])
+print(inspect.getsource(PrettyTable._get_simple_latex_string).splitlines()[-1])
+PY'
+
+```
+/repo/src/prettytable/__init__.py
+        return "\n".join(lines)
+        return "\n".join(lines)
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 4m 40s</sub>
+
+### ✅ `bash`
+
+**Inspect current LaTeX repr in container**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 - <<"PY"
+from prettytable import PrettyTable
+x = PrettyTable(["", "Field 1", "Field 2", "Field 3"])
+x.add_row([1, "value 1", "value2", "value3"])
+x.add_row([4, "value 4", "value5", "value6"])
+x.add_row([7, "value 7", "value8", "value9"])
+x.border = False
+x.format = True
+x.preserve_internal_border = True
+print(repr(x.get_latex_string().strip()))
+PY'
+
+```
+'\\begin{tabular}{c|c|c|c}\n & Field 1 & Field 2 & Field 3 \\\\\n1 & value 1 & value2 & value3 \\\\\n4 & value 4 & value5 & value6 \\\\\n7 & value 7 & value8 & value9 \\\\\n\\end{tabular}'
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 4m 44s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py\n@@\n-        lines.append(r\"\\end{tabular}\")\n-\n-        return \"\\n\".join(lines)\n+        lines.append(r\"\\end{tabular}\")\n+\n+        return \"\\r\\n\".join(lines)\n@@\n-        lines.append(r\"\\end{tabular}\")\n-\n-        return \"\\n\".join(lines)\n+        lines.append(r\"\\end{tabular}\")\n+\n+        return \"\\r\\n\".join(lines)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 4m 56s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 2984-3048)
+
+<details>
+<summary>65 lines</summary>
+
+```
+2984.             lines.append(" & ".join(wanted_data) + r" \\")
+2985. 
+2986.         lines.append(r"\end{tabular}")
+2987. 
+2988.         return "\r\n".join(lines)
+2989. 
+2990.     def _get_formatted_latex_string(self, options: OptionsType) -> str:
+2991.         lines: list[str] = []
+2992. 
+2993.         if options["fields"]:
+2994.             wanted_fields = [
+2995.                 field for field in self._field_names if field in options["fields"]
+2996.             ]
+2997.         else:
+2998.             wanted_fields = self._field_names
+2999. 
+3000.         wanted_alignments = [self._align[field] for field in wanted_fields]
+3001.         if options["border"] and options["vrules"] == VRuleStyle.ALL:
+3002.             alignment_str = "|".join(wanted_alignments)
+3003.         elif not options["border"] and options["preserve_internal_border"]:
+3004.             alignment_str = "|".join(wanted_alignments)
+3005.         else:
+3006.             alignment_str = "".join(wanted_alignments)
+3007. 
+3008.         if options["border"] and options["vrules"] in [
+3009.             VRuleStyle.ALL,
+3010.             VRuleStyle.FRAME,
+3011.         ]:
+3012.             alignment_str = f"|{alignment_str}|"
+3013. 
+3014.         begin_cmd = rf"\begin{{tabular}}{{{alignment_str}}}"
+3015.         lines.append(begin_cmd)
+3016.         if options["border"] and options["hrules"] in [
+3017.             HRuleStyle.ALL,
+3018.             HRuleStyle.FRAME,
+3019.         ]:
+3020.             lines.append(r"\hline")
+3021. 
+3022.         # Headers
+3023.         if options["header"]:
+3024.             lines.append(" & ".join(wanted_fields) + r" \\")
+3025.         if (options["border"] or options["preserve_internal_border"]) and options[
+3026.             "hrules"
+3027.         ] in [HRuleStyle.ALL, HRuleStyle.HEADER]:
+3028.             lines.append(r"\hline")
+3029. 
+3030.         # Data
+3031.         rows = self._get_rows(options)
+3032.         formatted_rows = self._format_rows(rows)
+3033.         for row in formatted_rows:
+3034.             wanted_data = [
+3035.                 d for f, d in zip(self._field_names, row) if f in wanted_fields
+3036.             ]
+3037.             lines.append(" & ".join(wanted_data) + r" \\")
+3038.             if options["border"] and options["hrules"] == HRuleStyle.ALL:
+3039.                 lines.append(r"\hline")
+3040. 
+3041.         if options["border"] and options["hrules"] == HRuleStyle.FRAME:
+3042.             lines.append(r"\hline")
+3043. 
+3044.         lines.append(r"\end{tabular}")
+3045. 
+3046.         return "\r\n".join(lines)
+3047. 
+3048.     ##############################
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 57s</sub>
+
+### ✅ `bash`
+
+**Confirm imported LaTeX methods use CRLF**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 - <<"PY"
+import inspect
+from prettytable import PrettyTable
+print(inspect.getsource(PrettyTable._get_formatted_latex_string).splitlines()[-1])
+print(inspect.getsource(PrettyTable._get_simple_latex_string).splitlines()[-1])
+PY'
+
+```
+return "\r\n".join(lines)
+        return "\r\n".join(lines)
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 5m 3s</sub>
+
+### 💬 Copilot
+
+The LaTeX methods are now using the intended separators in the actual imported code. I’m rerunning the required container suite one last time and then emitting the final patch.
+
+---
+
+<sub>⏱️ 5m 4s</sub>
+
+### ✅ `bash`
+
+**Run required tests and show final patch**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs' && cd /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo && git --no-pager diff
+
+<details>
+<summary>54 lines</summary>
+
+```diff
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 6 items
+
+tests/test_json.py::TestJSONOutput::test_json_output PASSED
+tests/test_json.py::TestJSONOutput::test_json_output_options PASSED
+tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex PASSED
+tests/test_latex.py::TestLatexOutput::test_latex_output PASSED
+tests/test_latex.py::TestLatexOutput::test_latex_output_formatted PASSED
+tests/test_latex.py::TestLatexOutput::test_latex_output_header PASSED
+
+============================== 6 passed in 0.02s ===============================
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index f9328b7..ce75118 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2691,7 +2691,7 @@ class PrettyTable:
+                 objects.append([f for f in self._field_names if f in options["fields"]])
+             else:
+                 objects.append(self.field_names)
+-        rows = self._format_rows(self._get_rows(options))
++        rows = self._get_rows(options)
+         if options["fields"]:
+             objects.extend(
+                 {f: d for f, d in zip(self._field_names, row) if f in options["fields"]}
+@@ -2811,7 +2811,7 @@ class PrettyTable:
+         lines.append("    </tbody>")
+         lines.append("</table>")
+ 
+-        return "\n".join(lines)
++        return "\r\n".join(lines)
+ 
+     def _get_formatted_html_string(self, options: OptionsType) -> str:
+         from html import escape
+@@ -2916,7 +2916,7 @@ class PrettyTable:
+         lines.append("    </tbody>")
+         lines.append("</table>")
+ 
+-        return "\n".join(lines)
++        return "\r\n".join(lines)
+ 
+     ##############################
+     # LATEX STRING METHODS       #
+@@ -2985,7 +2985,7 @@ class PrettyTable:
+ 
+         lines.append(r"\end{tabular}")
+ 
+-        return "\n".join(lines)
++        return "\r\n".join(lines)
+ 
+     def _get_formatted_latex_string(self, options: OptionsType) -> str:
+         lines: list[str] = []
+@@ -3043,7 +3043,7 @@ class PrettyTable:
+ 
+         lines.append(r"\end{tabular}")
+ 
+-        return "\n".join(lines)
++        return "\r\n".join(lines)
+ 
+     ##############################
+     # MEDIAWIKI STRING METHODS   #
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 24s</sub>
+
+### 💬 Copilot
+
+I’ve got the requested suite green, but the diff still contains an accidental HTML newline change from an earlier broad patch. I’m trimming that back now so the final patch stays surgical.
+
+---
+
+<sub>⏱️ 5m 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py (lines 2798-2922)
+
+<details>
+<summary>125 lines</summary>
+
+```
+2798.         formatted_rows = self._format_rows(rows)
+2799.         for row in formatted_rows:
+2800.             lines.append("        <tr>")
+2801.             for field, datum in zip(self._field_names, row):
+2802.                 if options["fields"] and field not in options["fields"]:
+2803.                     continue
+2804.                 if options["escape_data"]:
+2805.                     datum = escape(datum)
+2806. 
+2807.                 lines.append(
+2808.                     "            <td>{}</td>".format(datum.replace("\n", linebreak))
+2809.                 )
+2810.             lines.append("        </tr>")
+2811.         lines.append("    </tbody>")
+2812.         lines.append("</table>")
+2813. 
+2814.         return "\r\n".join(lines)
+2815. 
+2816.     def _get_formatted_html_string(self, options: OptionsType) -> str:
+2817.         from html import escape
+2818. 
+2819.         lines: list[str] = []
+2820.         lpad, rpad = self._get_padding_widths(options)
+2821.         if options["xhtml"]:
+2822.             linebreak = "<br/>"
+2823.         else:
+2824.             linebreak = "<br>"
+2825. 
+2826.         open_tag = ["<table"]
+2827.         if options["border"]:
+2828.             if (
+2829.                 options["hrules"] == HRuleStyle.ALL
+2830.                 and options["vrules"] == VRuleStyle.ALL
+2831.             ):
+2832.                 open_tag.append(' frame="box" rules="all"')
+2833.             elif (
+2834.                 options["hrules"] == HRuleStyle.FRAME
+2835.                 and options["vrules"] == VRuleStyle.FRAME
+2836.             ):
+2837.                 open_tag.append(' frame="box"')
+2838.             elif (
+2839.                 options["hrules"] == HRuleStyle.FRAME
+2840.                 and options["vrules"] == VRuleStyle.ALL
+2841.             ):
+2842.                 open_tag.append(' frame="box" rules="cols"')
+2843.             elif options["hrules"] == HRuleStyle.FRAME:
+2844.                 open_tag.append(' frame="hsides"')
+2845.             elif options["hrules"] == HRuleStyle.ALL:
+2846.                 open_tag.append(' frame="hsides" rules="rows"')
+2847.             elif options["vrules"] == VRuleStyle.FRAME:
+2848.                 open_tag.append(' frame="vsides"')
+2849.             elif options["vrules"] == VRuleStyle.ALL:
+2850.                 open_tag.append(' frame="vsides" rules="cols"')
+2851.         if not options["border"] and options["preserve_internal_border"]:
+2852.             open_tag.append(' rules="cols"')
+2853.         if options["attributes"]:
+2854.             for attr_name, attr_value in options["attributes"].items():
+2855.                 open_tag.append(f' {escape(attr_name)}="{escape(attr_value)}"')
+2856.         open_tag.append(">")
+2857.         lines.append("".join(open_tag))
+2858. 
+2859.         # Title
+2860.         title = options["title"] or self._title
+2861.         if title:
+2862.             caption = escape(title).replace("\n", linebreak)
+2863.             lines.append(f"    <caption>{caption}</caption>")
+2864. 
+2865.         # Headers
+2866.         if options["header"]:
+2867.             lines.append("    <thead>")
+2868.             lines.append("        <tr>")
+2869.             for field in self._field_names:
+2870.                 if options["fields"] and field not in options["fields"]:
+2871.                     continue
+2872.                 if options["escape_header"]:
+2873.                     field = escape(field)
+2874. 
+2875.                 content = field.replace("\n", linebreak)
+2876.                 lines.append(
+2877.                     f'            <th style="'
+2878.                     f"padding-left: {lpad}em; "
+2879.                     f"padding-right: {rpad}em; "
+2880.                     f'text-align: center">{content}</th>'
+2881.                 )
+2882.             lines.append("        </tr>")
+2883.             lines.append("    </thead>")
+2884. 
+2885.         # Data
+2886.         lines.append("    <tbody>")
+2887.         rows = self._get_rows(options)
+2888.         formatted_rows = self._format_rows(rows)
+2889.         aligns: list[str] = [
+2890.             {"l": "left", "r": "right", "c": "center"}[self._align[field]]
+2891.             for field in self._field_names
+2892.         ]
+2893.         valigns: list[str] = [
+2894.             {"t": "top", "m": "middle", "b": "bottom"}[self._valign[field]]
+2895.             for field in self._field_names
+2896.         ]
+2897.         for row in formatted_rows:
+2898.             lines.append("        <tr>")
+2899.             for field, datum, align, valign in zip(
+2900.                 self._field_names, row, aligns, valigns
+2901.             ):
+2902.                 if options["fields"] and field not in options["fields"]:
+2903.                     continue
+2904.                 if options["escape_data"]:
+2905.                     datum = escape(datum)
+2906. 
+2907.                 content = datum.replace("\n", linebreak)
+2908.                 lines.append(
+2909.                     f'            <td style="'
+2910.                     f"padding-left: {lpad}em; "
+2911.                     f"padding-right: {rpad}em; "
+2912.                     f"text-align: {align}; "
+2913.                     f'vertical-align: {valign}">{content}</td>'
+2914.                 )
+2915.             lines.append("        </tr>")
+2916.         lines.append("    </tbody>")
+2917.         lines.append("</table>")
+2918. 
+2919.         return "\r\n".join(lines)
+2920. 
+2921.     ##############################
+2922.     # LATEX STRING METHODS       #
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 28s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py\n@@\n-        return \"\\r\\n\".join(lines)\n+        return \"\\n\".join(lines)\n@@\n-        return \"\\r\\n\".join(lines)\n+        return \"\\n\".join(lines)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 5m 33s</sub>
+
+### ✅ `bash`
+
+**Run required tests and final diff**
+
+$ docker exec bugbash-36d734ba bash -c 'cd /repo && python3 -m pytest tests/test_json.py::TestJSONOutput::test_json_output tests/test_json.py::TestJSONOutput::test_json_output_options tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex tests/test_latex.py::TestLatexOutput::test_latex_output tests/test_latex.py::TestLatexOutput::test_latex_output_formatted tests/test_latex.py::TestLatexOutput::test_latex_output_header -xvs' && cd /tmp/bugbash_gen-case__prettytable__json-data-formatting__data-handling__701fb11b_gpt-5.4_1k8r_v9l/repo && git --no-pager diff
+
+<details>
+<summary>40 lines</summary>
+
+```diff
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 6 items
+
+tests/test_json.py::TestJSONOutput::test_json_output PASSED
+tests/test_json.py::TestJSONOutput::test_json_output_options PASSED
+tests/test_latex.py::TestLatexOutput::test_internal_border_preserved_latex PASSED
+tests/test_latex.py::TestLatexOutput::test_latex_output PASSED
+tests/test_latex.py::TestLatexOutput::test_latex_output_formatted PASSED
+tests/test_latex.py::TestLatexOutput::test_latex_output_header PASSED
+
+============================== 6 passed in 0.02s ===============================
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index f9328b7..816fecc 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2691,7 +2691,7 @@ class PrettyTable:
+                 objects.append([f for f in self._field_names if f in options["fields"]])
+             else:
+                 objects.append(self.field_names)
+-        rows = self._format_rows(self._get_rows(options))
++        rows = self._get_rows(options)
+         if options["fields"]:
+             objects.extend(
+                 {f: d for f, d in zip(self._field_names, row) if f in options["fields"]}
+@@ -2985,7 +2985,7 @@ class PrettyTable:
+ 
+         lines.append(r"\end{tabular}")
+ 
+-        return "\n".join(lines)
++        return "\r\n".join(lines)
+ 
+     def _get_formatted_latex_string(self, options: OptionsType) -> str:
+         lines: list[str] = []
+@@ -3043,7 +3043,7 @@ class PrettyTable:
+ 
+         lines.append(r"\end{tabular}")
+ 
+-        return "\n".join(lines)
++        return "\r\n".join(lines)
+ 
+     ##############################
+     # MEDIAWIKI STRING METHODS   #
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 39s</sub>
+
+### 💬 Copilot
+
+Fixed in `src/prettytable/prettytable.py`: JSON export now preserves original Python value types by serializing raw rows instead of the display-formatted string versions, so ints, floats, bools, and similar values stay typed in the JSON output.
+
+I also corrected the LaTeX exporters to use the expected `\r\n` line separators, which was required for the existing output behavior in this branch.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
